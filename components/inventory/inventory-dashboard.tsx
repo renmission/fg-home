@@ -9,6 +9,7 @@ import {
   updateProduct,
   archiveProduct,
   createMovement,
+  uploadProductImage,
   type ProductListItem,
 } from "@/lib/inventory-api";
 import type { ProductFormValues } from "@/schemas/inventory";
@@ -358,17 +359,19 @@ export function InventoryDashboard({ user }: { user: SessionUser | null }) {
                 <div className="overflow-x-auto rounded-md border border-border">
                   <Table>
                     <colgroup>
-                      <col style={{ width: canWrite ? "24%" : "28%" }} />
-                      <col style={{ width: canWrite ? "13%" : "15%" }} />
-                      <col style={{ width: canWrite ? "15%" : "17%" }} />
-                      <col style={{ width: canWrite ? "10%" : "11%" }} />
-                      <col style={{ width: canWrite ? "8%" : "8%" }} />
-                      <col style={{ width: canWrite ? "12%" : "13%" }} />
-                      <col style={{ width: canWrite ? "10%" : "11%" }} />
+                      <col style={{ width: "5%" }} />
+                      <col style={{ width: canWrite ? "21%" : "25%" }} />
+                      <col style={{ width: canWrite ? "12%" : "14%" }} />
+                      <col style={{ width: canWrite ? "14%" : "16%" }} />
+                      <col style={{ width: canWrite ? "9%" : "10%" }} />
+                      <col style={{ width: canWrite ? "7%" : "8%" }} />
+                      <col style={{ width: canWrite ? "11%" : "12%" }} />
+                      <col style={{ width: canWrite ? "9%" : "10%" }} />
                       {canWrite && <col style={{ width: "8%" }} />}
                     </colgroup>
                     <TableHeader>
                       <TableRow>
+                        <TableHead className="px-2 w-0" />
                         <TableHead>
                           <SortableHeader
                             label="Name"
@@ -441,7 +444,7 @@ export function InventoryDashboard({ user }: { user: SessionUser | null }) {
                       {products.length === 0 ? (
                         <TableRow>
                           <TableCell
-                            colSpan={canWrite ? 8 : 7}
+                            colSpan={canWrite ? 9 : 8}
                             className="text-center text-muted-foreground py-8"
                           >
                             No products found.
@@ -450,6 +453,19 @@ export function InventoryDashboard({ user }: { user: SessionUser | null }) {
                       ) : (
                         products.map((p) => (
                           <TableRow key={p.id}>
+                            <TableCell className="px-2">
+                              {p.imageUrl ? (
+                                <img
+                                  src={p.imageUrl}
+                                  alt={p.name}
+                                  className="h-10 w-10 rounded object-cover"
+                                />
+                              ) : (
+                                <div className="h-10 w-10 rounded bg-muted flex items-center justify-center text-sm font-semibold text-muted-foreground">
+                                  {p.name.charAt(0).toUpperCase()}
+                                </div>
+                              )}
+                            </TableCell>
                             <TableCell className="font-medium">{p.name}</TableCell>
                             <TableCell>{p.sku}</TableCell>
                             <TableCell>{p.category ?? "—"}</TableCell>
@@ -885,6 +901,9 @@ function ProductFormDialog({
     product?.listPrice != null && product.listPrice !== "" ? String(product.listPrice) : ""
   );
   const [reorderLevel, setReorderLevel] = useState(String(product?.reorderLevel ?? 0));
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(product?.imageUrl ?? null);
+  const [imageUploading, setImageUploading] = useState(false);
   const categoryOptions: string[] = [
     ...new Set([...categories, product?.category].filter((x): x is string => Boolean(x))),
   ];
@@ -892,8 +911,17 @@ function ProductFormDialog({
     ...new Set([...units, product?.unit ?? "pcs"].filter((x): x is string => Boolean(x))),
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    let resolvedImageUrl = product?.imageUrl ?? null;
+    if (imageFile) {
+      setImageUploading(true);
+      try {
+        resolvedImageUrl = await uploadProductImage(imageFile);
+      } finally {
+        setImageUploading(false);
+      }
+    }
     onSubmit({
       name: name.trim(),
       sku: sku.trim(),
@@ -901,6 +929,7 @@ function ProductFormDialog({
       unit: unit.trim(),
       listPrice: listPrice.trim() ? parseFloat(listPrice) || undefined : undefined,
       reorderLevel: Math.max(0, parseInt(reorderLevel, 10) || 0),
+      imageUrl: resolvedImageUrl,
       archived: product?.archived === 1 ? 1 : 0,
     });
   };
@@ -924,6 +953,27 @@ function ProductFormDialog({
         </CardHeader>
         <CardContent className="overflow-y-auto p-4 pt-0 sm:p-6 sm:pt-0">
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Label>Image</Label>
+              {imagePreview && (
+                <img
+                  src={imagePreview}
+                  alt="preview"
+                  className="mb-2 h-20 w-20 rounded object-cover"
+                />
+              )}
+              <Input
+                type="file"
+                accept="image/*"
+                className="mt-2 cursor-pointer"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setImageFile(file);
+                  setImagePreview(URL.createObjectURL(file));
+                }}
+              />
+            </div>
             <div>
               <Label htmlFor="name">Name</Label>
               <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -1025,10 +1075,10 @@ function ProductFormDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || imageUploading}
                 className="min-h-11 touch-manipulation sm:min-h-0"
               >
-                {product ? "Save" : "Create"}
+                {imageUploading ? "Uploading…" : product ? "Save" : "Create"}
               </Button>
             </div>
           </form>

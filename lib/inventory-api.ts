@@ -9,6 +9,7 @@ export type ProductListItem = {
   unit: string;
   listPrice: string | null;
   reorderLevel: number;
+  imageUrl: string | null;
   archived: number;
   createdAt: string;
   quantity: number;
@@ -112,4 +113,12 @@ export async function createMovement(body: {
     body: JSON.stringify(body),
   });
   return parseApiResponse<{ data: unknown }>(res, "Failed to create movement");
+}
+
+export async function uploadProductImage(file: File): Promise<string> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch("/api/inventory/products/upload", { method: "POST", body: form });
+  const json = await parseApiResponse<{ url: string }>(res, "Failed to upload image");
+  return json.url;
 }

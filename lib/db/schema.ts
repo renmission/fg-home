@@ -132,6 +132,7 @@ export const products = pgTable(
     unit: text("unit").notNull(), // e.g. "pcs", "kg", "bag"
     listPrice: decimal("list_price", { precision: 12, scale: 2 }), // optional; used as default in POS
     reorderLevel: integer("reorder_level").notNull().default(0),
+    imageUrl: text("image_url"),
     archived: integer("archived").notNull().default(0), // 0 = active, 1 = archived
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),

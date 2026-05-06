@@ -25,6 +25,7 @@ export async function GET(_req: NextRequest, context: RouteContext) {
       unit: products.unit,
       listPrice: products.listPrice,
       reorderLevel: products.reorderLevel,
+      imageUrl: products.imageUrl,
       archived: products.archived,
       createdAt: products.createdAt,
       updatedAt: products.updatedAt,
@@ -74,6 +75,7 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
         unit: parsed.data.unit.trim(),
         listPrice: parsed.data.listPrice != null ? String(parsed.data.listPrice) : null,
         reorderLevel: parsed.data.reorderLevel ?? 0,
+        imageUrl: parsed.data.imageUrl ?? null,
         archived: parsed.data.archived ?? 0,
         updatedAt: new Date(),
       })

@@ -783,7 +783,15 @@ ${paymentsSectionHtml}
                     key={p.id}
                     className="flex flex-col rounded-lg border border-border bg-background p-3 shadow-sm transition-shadow hover:shadow-md"
                   >
-                    <ProductPlaceholder name={p.name} />
+                    {p.imageUrl ? (
+                      <img
+                        src={p.imageUrl}
+                        alt={p.name}
+                        className="h-20 w-full rounded-lg object-cover"
+                      />
+                    ) : (
+                      <ProductPlaceholder name={p.name} />
+                    )}
                     <p className="mt-2 line-clamp-2 text-sm font-medium text-foreground">
                       {p.name}
                     </p>
@@ -976,6 +984,7 @@ ${paymentsSectionHtml}
                           onChange={(e) =>
                             setSaleDiscountType(e.target.value as "percent" | "fixed")
                           }
+                          aria-label="Discount type"
                           className="h-9 rounded-md border border-input bg-background px-2 text-sm"
                         >
                           <option value="fixed">₱</option>
@@ -1008,6 +1017,7 @@ ${paymentsSectionHtml}
                                 setPaymentMethod(e.target.value as PaymentMethodValue);
                                 setPaymentReference("");
                               }}
+                              aria-label="Payment method"
                               className="h-9 rounded-md border border-input bg-background px-2 text-sm"
                             >
                               {PAYMENT_OPTIONS.map((opt) => (

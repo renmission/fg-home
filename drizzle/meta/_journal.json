@@ -8,6 +8,13 @@
       "when": 1772640180011,
       "tag": "0000_sad_yellow_claw",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1778089507812,
+      "tag": "0001_shocking_princess_powerful",
+      "breakpoints": true
     }
   ]
 }

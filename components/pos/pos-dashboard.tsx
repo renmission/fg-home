@@ -123,6 +123,7 @@ export function PosDashboard({ user }: { user: SessionUser | null }) {
   const [deliveryPhone, setDeliveryPhone] = useState("");
   const [showVoidModal, setShowVoidModal] = useState(false);
   const [startingCash, setStartingCash] = useState("");
+  const [qtyInputs, setQtyInputs] = useState<Record<string, string>>({});
   const [showCloseRegister, setShowCloseRegister] = useState(false);
   const [actualEndingCash, setActualEndingCash] = useState("");
 
@@ -377,6 +378,24 @@ export function PosDashboard({ user }: { user: SessionUser | null }) {
   const handleQuantityChange = (line: SaleLineItem, delta: number) => {
     if (!currentSaleId || !canWrite) return;
     const newQty = line.quantity + delta;
+    if (newQty < 1) {
+      removeLineMutation.mutate({ saleId: currentSaleId, lineId: line.id });
+    } else {
+      updateLineMutation.mutate({ saleId: currentSaleId, lineId: line.id, quantity: newQty });
+    }
+  };
+
+  const handleQtyInputCommit = (line: SaleLineItem) => {
+    if (!currentSaleId || !canWrite) return;
+    const raw = qtyInputs[line.id];
+    setQtyInputs((prev) => {
+      const next = { ...prev };
+      delete next[line.id];
+      return next;
+    });
+    if (raw === undefined) return;
+    const newQty = parseInt(raw, 10);
+    if (isNaN(newQty) || newQty === line.quantity) return;
     if (newQty < 1) {
       removeLineMutation.mutate({ saleId: currentSaleId, lineId: line.id });
     } else {
@@ -868,9 +887,26 @@ ${paymentsSectionHtml}
                               >
                                 −
                               </Button>
-                              <span className="min-w-[2rem] text-center text-sm font-medium">
-                                {line.quantity}
-                              </span>
+                              <input
+                                type="number"
+                                min="1"
+                                className="w-12 text-center text-sm font-medium border rounded px-1 py-0.5 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                aria-label="Item quantity"
+                                value={qtyInputs[line.id] ?? String(line.quantity)}
+                                disabled={
+                                  updateLineMutation.isPending || removeLineMutation.isPending
+                                }
+                                onChange={(e) =>
+                                  setQtyInputs((prev) => ({
+                                    ...prev,
+                                    [line.id]: e.target.value,
+                                  }))
+                                }
+                                onBlur={() => handleQtyInputCommit(line)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") e.currentTarget.blur();
+                                }}
+                              />
                               <Button
                                 size="icon"
                                 variant="outline"

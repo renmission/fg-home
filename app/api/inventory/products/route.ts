@@ -98,6 +98,7 @@ export async function GET(req: NextRequest) {
         unit: products.unit,
         listPrice: products.listPrice,
         reorderLevel: products.reorderLevel,
+        imageUrl: products.imageUrl,
         archived: products.archived,
         createdAt: products.createdAt,
         quantity: stockLevels.quantity,
@@ -121,6 +122,7 @@ export async function GET(req: NextRequest) {
       ...r,
       quantity: r.quantity ?? 0,
       lowStock: (r.quantity ?? 0) <= r.reorderLevel && r.reorderLevel > 0,
+      imageUrl: r.imageUrl ?? null,
     })),
     total,
     page,
@@ -144,7 +146,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, sku, category, unit, listPrice, reorderLevel, archived } = parsed.data;
+    const { name, sku, category, unit, listPrice, reorderLevel, imageUrl, archived } = parsed.data;
     const [product] = await db
       .insert(products)
       .values({
@@ -154,6 +156,7 @@ export async function POST(req: NextRequest) {
         unit: unit.trim(),
         listPrice: listPrice != null ? String(listPrice) : null,
         reorderLevel: reorderLevel ?? 0,
+        imageUrl: imageUrl ?? null,
         archived: archived ?? 0,
       })
       .returning();

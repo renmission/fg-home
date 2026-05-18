@@ -7,6 +7,7 @@ export const productSchema = z.object({
   unit: z.string().min(1, "Unit is required"),
   listPrice: z.coerce.number().min(0).optional().nullable(),
   reorderLevel: z.coerce.number().int().min(0).default(0),
+  imageUrl: z.string().url().optional().nullable(),
   archived: z
     .union([z.literal(0), z.literal(1)])
     .optional()

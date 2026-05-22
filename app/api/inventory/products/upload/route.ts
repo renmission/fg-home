@@ -28,8 +28,17 @@ export async function POST(req: NextRequest) {
       return Response.json({ error: "File exceeds the 5 MB limit" }, { status: 400 });
     }
 
+    const token = process.env.BLOB_READ_WRITE_TOKEN;
+    if (!token) {
+      return Response.json(
+        { error: "Image upload is not configured on this server." },
+        { status: 503 }
+      );
+    }
+
     const blob = await put(`products/${Date.now()}-${file.name}`, file, {
       access: "public",
+      token,
     });
 
     return Response.json({ url: blob.url });

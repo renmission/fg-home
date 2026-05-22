@@ -68,7 +68,7 @@ Pre-commit hook order: Prettier (staged) → typecheck → lint → build.
 
 ## Environment Variables
 
-Required in `.env.local`: `DATABASE_URL`, `AUTH_SECRET`.
+Required in `.env.local`: `DATABASE_URL`, `AUTH_SECRET`, `BLOB_READ_WRITE_TOKEN` (Vercel Blob store token — required for product image uploads).
 Seed script requires: `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 
 ## RBAC Roles
